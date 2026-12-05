@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NOA COIN — Xác Nhận Vượt Link Thành Công</title>
+<style>
+  :root {
+    --bg-dark: #0a0e17;
+    --bg-card: #121826;
+    --bg-input: #1a2235;
+    --primary: #00e5ff;
+    --gold: #ffd700;
+    --success: #00e676;
+    --danger: #ff5252;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border: #243049;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 460px;
+    width: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .brand {
+    font-size: 20px;
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--gold), #ff9100);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .coin-pill {
+    background: rgba(255, 215, 0, 0.14);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    color: var(--gold);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .key-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .badge {
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(0, 229, 255, 0.15);
+    color: var(--primary);
+  }
+  .badge-success { background: rgba(0, 230, 118, 0.15); color: var(--success); }
+  .badge-danger { background: rgba(255, 82, 82, 0.18); color: #ff8a80; }
+
+  .status-panel {
+    background: #0d1320;
+    border: 1px solid var(--primary);
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .timer-circle {
+    font-size: 32px;
+    font-weight: 800;
+    font-family: monospace;
+    color: var(--gold);
+    margin: 8px 0;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--bg-input);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary), var(--success));
+    transition: width 0.08s linear;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, var(--primary), #00b0ff);
+    color: #05080f;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #ffd700, #ffab00);
+    color: #111;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header-row">
+    <div class="brand">NOA COIN</div>
+    <div class="coin-pill">COIN VÍ NÀY: <span id="coinDisplay">0</span></div>
+  </div>
+
+  <!-- NHẬN DIỆN ĐÚNG VÍ KEY ĐANG CÀY -->
+  <div class="key-box">
+    <div>
+      <div style="font-size:11px; color:var(--text-muted);">Ví Key nhận thưởng Coin:</div>
+      <div id="keyNameDisplay" style="font-weight:700; font-size:14px; margin-top:2px; font-family:monospace;">Đang quét...</div>
+    </div>
+    <span id="keyBadge" class="badge">CHECKING</span>
+  </div>
+
+  <!-- KHUNG ĐẾM NGƯỢC 3 GIÂY CỘNG COIN -->
+  <div class="status-panel" id="statusPanel">
+    <div id="statusTitle" style="font-weight:700; font-size:15px; color:var(--primary);">
+      Đang kiểm tra phiên vượt link...
+    </div>
+    <div class="timer-circle" id="countdownClock">3.0s</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressBar"></div>
+    </div>
+    <p id="statusDesc" style="font-size:12px; color:var(--text-muted); line-height:1.45;">
+      Vui lòng giữ nguyên trang trong 3 giây để hệ thống cộng <b>5 - 10 Coin</b> riêng cho Key này.
+    </p>
+  </div>
+
+  <a href="noa-key-v2.html" class="btn btn-gold" id="returnBtn">QUAY VỀ TRANG CHÍNH NOA KEY</a>
+</div>
+
+<script>
+  const STORAGE_KEY = "noa_key_system_v2";
+  const BYPASS_TOKEN_KEY = "noa_active_bypass_session_v2";
+  const GUEST_WALLET_ID = "__GUEST__";
+  const MIN_BYPASS_SECONDS = 10; // Phải vượt trên Link4m/Layma ít nhất 10 giây mới hợp lệ (chống nhảy thẳng qua web coin)
+  const WAIT_MS = 3000; // Chờ 3 giây trên web coin để cộng
+
+  function getTodayKey() {
+    return new Date().toLocaleDateString("en-CA");
+  }
+
+  function ensureWallet(data, walletId) {
+    if (!data.wallets) data.wallets = {};
+    if (!data.wallets[walletId]) {
+      data.wallets[walletId] = { coins: 0, dailyUsed: {}, unlockedScripts: [] };
+    }
+    if (!data.wallets[walletId].dailyUsed) data.wallets[walletId].dailyUsed = {};
+    if (!data.wallets[walletId].unlockedScripts) data.wallets[walletId].unlockedScripts = [];
+    return data.wallets[walletId];
+  }
+
+  function loadData() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    try {
+      const data = JSON.parse(raw);
+      const today = getTodayKey();
+      if (data.lastResetDate !== today) {
+        data.lastResetDate = today;
+        if (data.wallets) {
+          Object.keys(data.wallets).forEach(wId => { data.wallets[wId].dailyUsed = {}; });
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let appData = loadData();
+  let hasRewarded = false;
+
+  function renderWalletHeader(walletId) {
+    if (!appData) return;
+    const w = ensureWallet(appData, walletId);
+    document.getElementById("coinDisplay").textContent = w.coins;
+
+    const keyNameEl = document.getElementById("keyNameDisplay");
+    const keyBadgeEl = document.getElementById("keyBadge");
+
+    if (walletId && walletId !== GUEST_WALLET_ID) {
+      keyNameEl.textContent = walletId;
+      keyNameEl.style.color = "var(--gold)";
+      keyBadgeEl.textContent = "VÍ KEY RIÊNG";
+      keyBadgeEl.className = "badge badge-success";
+    } else {
+      keyNameEl.textContent = "Ví Tạm (Chưa có Key)";
+      keyNameEl.style.color = "var(--primary)";
+      keyBadgeEl.textContent = "GUEST WALLET";
+      keyBadgeEl.className = "badge";
+    }
+  }
+
+  function startRewardCountdown() {
+    if (hasRewarded) return;
+
+    const statusTitle = document.getElementById("statusTitle");
+    const countdownClock = document.getElementById("countdownClock");
+    const progressBar = document.getElementById("progressBar");
+    const statusDesc = document.getElementById("statusDesc");
+
+    if (!appData) {
+      statusTitle.textContent = "Chưa tìm thấy dữ liệu NOA KEY!";
+      statusTitle.style.color = "var(--danger)";
+      countdownClock.textContent = "LỖI";
+      statusDesc.textContent = "Hãy mở NOA KEY và bấm VƯỢT LINK từ đó.";
+      return;
+    }
+
+    const rawSession = localStorage.getItem(BYPASS_TOKEN_KEY);
+    let session = null;
+    if (rawSession) {
+      try { session = JSON.parse(rawSession); } catch (e) {}
+    }
+
+    // 1. Chặn truy cập trực tiếp nếu không bấm VƯỢT LINK từ NOA KEY
+    if (!session || !session.walletId) {
+      renderWalletHeader(appData.activeKey || GUEST_WALLET_ID);
+      statusTitle.textContent = "Không tìm thấy phiên vượt link!";
+      statusTitle.style.color = "var(--danger)";
+      countdownClock.textContent = "0.0s";
+      countdownClock.style.color = "var(--danger)";
+      statusDesc.innerHTML = "Bạn cần bấm <b>VƯỢT LINK</b> trong NOA KEY và vượt qua Link4m/Layma trước khi tới trang này.";
+      return;
+    }
+
+    const targetWalletId = session.walletId;
+    renderWalletHeader(targetWalletId);
+
+    // 2. Chống nhảy cóc: nếu từ lúc bấm VƯỢT LINK tới lúc vào trang coin chưa đủ thời gian tối thiểu vượt link rút gọn
+    const bypassElapsedSec = (Date.now() - session.startedAt) / 1000;
+    if (bypassElapsedSec < MIN_BYPASS_SECONDS) {
+      localStorage.removeItem(BYPASS_TOKEN_KEY);
+      statusTitle.textContent = "Phát hiện bỏ qua bước vượt link!";
+      statusTitle.style.color = "var(--danger)";
+      countdownClock.textContent = "BỊ HỦY";
+      countdownClock.style.color = "var(--danger)";
+      statusDesc.innerHTML = `Thời gian vượt quá nhanh (${bypassElapsedSec.toFixed(1)}s). Bạn phải giải mã hoàn tất trên <b>${session.linkName}</b> để tự động chuyển sang trang này!`;
+      return;
+    }
+
+    const targetLink = appData.dailyLinks.find(l => l.id === session.linkId);
+    const wallet = ensureWallet(appData, targetWalletId);
+    const usedToday = wallet.dailyUsed[session.linkId] || 0;
+
+    if (targetLink && usedToday >= targetLink.maxUses) {
+      localStorage.removeItem(BYPASS_TOKEN_KEY);
+      statusTitle.textContent = "Key này đã hết lượt vượt hôm nay!";
+      statusTitle.style.color = "var(--danger)";
+      countdownClock.textContent = "0/0";
+      statusDesc.textContent = "Mỗi Key chỉ vượt tối đa số lượt quy định trong ngày. Hãy chuyển sang Key khác hoặc chờ 00:00.";
+      return;
+    }
+
+    // 3. Hợp lệ -> Chạy bộ đếm 3 giây xác nhận cộng Coin riêng vào Key đó
+    statusTitle.textContent = `Vượt ${session.linkName} thành công! Đang cộng Coin...`;
+    const startTime = Date.now();
+
+    const timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+
+      const elapsed = Date.now() - startTime;
+      const remain = Math.max(0, WAIT_MS - elapsed);
+      const pct = Math.min(100, (elapsed / WAIT_MS) * 100);
+
+      countdownClock.textContent = `${(remain / 1000).toFixed(1)}s`;
+      progressBar.style.width = `${pct}%`;
+
+      if (elapsed >= WAIT_MS) {
+        clearInterval(timer);
+        hasRewarded = true;
+        localStorage.removeItem(BYPASS_TOKEN_KEY);
+
+        const minCoin = session.min || 5;
+        const maxCoin = session.max || 10;
+        const earned = Math.floor(Math.random() * (maxCoin - minCoin + 1)) + minCoin;
+
+        // Cộng Coin và trừ lượt VÀO ĐÚNG VÍ CỦA KEY ĐÓ
+        wallet.coins += earned;
+        wallet.dailyUsed[session.linkId] = usedToday + 1;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        renderWalletHeader(targetWalletId);
+
+        statusTitle.textContent = `HOÀN TẤT! ĐÃ CỘNG +${earned} COIN`;
+        statusTitle.style.color = "var(--success)";
+        countdownClock.textContent = `+${earned} COIN`;
+        countdownClock.style.color = "var(--success)";
+        statusDesc.innerHTML = `Đã cộng <b>+${earned} Coin</b> vào ví riêng của <b>${targetWalletId === GUEST_WALLET_ID ? "Ví Tạm" : targetWalletId}</b>. Đang quay về NOA KEY...`;
+
+        setTimeout(() => {
+          window.location.href = "noa-key-v2.html";
+        }, 1500);
+      }
+    }, 80);
+  }
+
+  startRewardCountdown();
+</script>
+</body>
+</html>
